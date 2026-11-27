@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d20">
+  <title>QUIZ BATTLE — Bilimlar bellashuvi</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d20;
+      --panel: #111a32;
+      --panel-light: #17233f;
+      --line: rgba(159, 183, 255, .13);
+      --text: #f3f6ff;
+      --muted: #9aa8c8;
+      --cyan: #45e2f2;
+      --purple: #8c5cff;
+      --green: #2bd889;
+      --red: #ff5f79;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(52, 94, 212, .18), transparent 35rem),
+        radial-gradient(ellipse at 90% 15%, rgba(132, 71, 220, .16), transparent 32rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    [hidden] { display: none !important; }
+
+    .shell { width: min(1050px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 60px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+    .brand-mark {
+      display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px;
+      color: #071321; font-size: 23px; font-weight: 1000;
+      background: linear-gradient(135deg, var(--cyan), #8b75ff);
+      box-shadow: 0 8px 30px rgba(69, 226, 242, .2);
+    }
+    .brand-name { margin: 0; font-size: 18px; font-weight: 950; letter-spacing: .13em; }
+    .brand-caption { margin: 4px 0 0; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    .panel {
+      padding: clamp(22px, 5vw, 42px); border: 1px solid var(--line); border-radius: 24px;
+      background: linear-gradient(145deg, rgba(20, 31, 57, .96), rgba(13, 20, 41, .96));
+      box-shadow: var(--shadow);
+    }
+    .eyebrow { color: var(--cyan); font-size: 11px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 12px; font-size: clamp(30px, 6vw, 48px); line-height: 1.05; letter-spacing: -.04em; }
+    h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.03em; }
+    .intro { max-width: 650px; color: var(--muted); line-height: 1.65; }
+    .setup-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr); gap: 24px; margin-top: 30px; }
+    .setup-card { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: rgba(8, 14, 31, .45); }
+    .setup-card h3 { margin-bottom: 14px; font-size: 15px; }
+    .field-label { display: block; margin-bottom: 9px; color: #c8d2eb; font-size: 13px; font-weight: 700; }
+    input[type="number"], .name-input {
+      width: 100%; padding: 13px 14px; border: 1px solid rgba(160, 181, 240, .2); border-radius: 11px;
+      outline: none; color: var(--text); background: #0b1329; transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(69, 226, 242, .12); }
+    .hint { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .name-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-height: 300px; overflow: auto; padding-right: 4px; }
+    .name-field { min-width: 0; }
+    .name-field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; }
+    .player-summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 22px 0 14px; }
+    .count-badge, .tag {
+      padding: 7px 11px; border: 1px solid rgba(69, 226, 242, .2); border-radius: 999px;
+      color: var(--cyan); background: rgba(69, 226, 242, .07); font-size: 12px; font-weight: 800;
+    }
+    .player-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 32px; }
+    .player-chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; color: #dce5fc; background: #121d38; font-size: 12px; }
+    .error { min-height: 20px; margin: 13px 0 0; color: #ff8394; font-size: 13px; }
+    .primary, .secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 20px;
+      border: 0; border-radius: 12px; cursor: pointer; font-weight: 850; transition: transform .18s, filter .18s, box-shadow .18s;
+    }
+    .primary { color: white; background: linear-gradient(110deg, #6558f5, #a04fff); box-shadow: 0 9px 26px rgba(125, 76, 255, .25); }
+    .secondary { border: 1px solid var(--line); background: #182440; }
+    .primary:hover, .secondary:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .primary:focus-visible, .secondary:focus-visible, .answer:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    .setup-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+    .game-panel { padding: clamp(18px, 4vw, 34px); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: rgba(5, 11, 27, .55); }
+    .current-player { min-width: 0; }
+    .current-player .eyebrow { margin-bottom: 5px; }
+    .player-name-now { overflow: hidden; font-size: clamp(17px, 3vw, 22px); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .timer { display: flex; align-items: center; gap: 10px; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .timer-ring { display: grid; width: 48px; height: 48px; place-items: center; border: 2px solid currentColor; border-radius: 50%; font-size: 19px; font-weight: 950; box-shadow: 0 0 20px rgba(69, 226, 242, .1); }
+    .timer-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .timer.urgent { color: var(--red); }
+    .progress-meta { display: flex; justify-content: space-between; gap: 12px; margin: 17px 2px 8px; color: var(--muted); font-size: 12px; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 8px; background: #202b49; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--purple)); transition: width .35s ease; }
+    .question-card { position: relative; overflow: hidden; margin-top: 23px; padding: clamp(24px, 5vw, 42px); border: 1px solid rgba(120, 139, 255, .2); border-radius: 20px; background: linear-gradient(135deg, rgba(31, 44, 80, .96), rgba(25, 27, 62, .96)); }
+    .question-card::after { position: absolute; top: -90px; right: -70px; width: 220px; height: 220px; border-radius: 50%; background: rgba(112, 80, 255, .12); content: ""; filter: blur(2px); }
+    .question-kicker { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; color: var(--cyan); font-size: 12px; font-weight: 900; letter-spacing: .12em; }
+    .question-text { position: relative; z-index: 1; max-width: 850px; margin: 22px 0 0; font-size: clamp(23px, 4.5vw, 36px); font-weight: 850; line-height: 1.3; letter-spacing: -.025em; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 18px; }
+    .answer {
+      display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 15px 17px;
+      border: 1px solid rgba(158, 177, 229, .18); border-radius: 14px; background: linear-gradient(135deg, #141f3b, #121a33);
+      text-align: left; cursor: pointer; transition: border-color .2s, transform .2s, background .2s, opacity .2s;
+    }
+    .answer:not(:disabled):hover { transform: translateY(-2px); border-color: rgba(69, 226, 242, .7); background: #192846; }
+    .answer:disabled { cursor: default; }
+    .answer-letter { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #cdd7f1; background: #273452; font-size: 13px; font-weight: 950; }
+    .answer-text { font-size: 15px; font-weight: 700; line-height: 1.4; }
+    .answer.selected-correct { border-color: var(--green); color: #d8ffed; background: rgba(27, 158, 103, .23); }
+    .answer.selected-correct .answer-letter { color: #062c1c; background: var(--green); }
+    .answer.selected-wrong { border-color: var(--red); color: #ffe0e5; background: rgba(183, 48, 74, .22); }
+    .answer.selected-wrong .answer-letter { color: #380b14; background: var(--red); }
+    .answer.unselected { opacity: .43; }
+    .feedback { min-height: 28px; margin: 18px 0 0; text-align: center; font-size: 16px; font-weight: 950; letter-spacing: .08em; }
+    .feedback.correct { color: var(--green); }
+    .feedback.wrong, .feedback.timeout { color: var(--red); }
+    .transition-card { padding: 55px 20px; text-align: center; }
+    .transition-card .brand-mark { margin: 0 auto 22px; }
+    .transition-card p { color: var(--muted); }
+
+    .results-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .results-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 25px 0; }
+    .stat-card { padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: rgba(7, 13, 30, .45); }
+    .stat-value { display: block; margin-bottom: 6px; color: var(--cyan); font-size: clamp(22px, 4vw, 29px); font-weight: 950; font-variant-numeric: tabular-nums; }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .04em; }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 30px; }
+    .podium-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: linear-gradient(145deg, rgba(35, 44, 79, .75), rgba(17, 26, 50, .8)); }
+    .podium-place { color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: .13em; }
+    .podium-card:first-child { border-color: rgba(255, 213, 106, .45); }
+    .podium-card:first-child .podium-place { color: #ffd56a; }
+    .podium-name { overflow-wrap: anywhere; margin: 8px 0 4px; font-size: 17px; font-weight: 900; }
+    .podium-score { color: var(--muted); font-size: 13px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 790px; }
+    th, td { padding: 13px 14px; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px; }
+    th { color: var(--muted); background: rgba(8, 14, 31, .7); font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    td { color: #e7edff; }
+    tr:last-child td { border-bottom: 0; }
+    .rank { color: var(--cyan); font-weight: 950; }
+    .score { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .review-title { margin: 32px 0 14px; }
+    .player-review { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: rgba(10, 17, 36, .55); }
+    .player-review summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; cursor: pointer; font-weight: 850; list-style: none; }
+    .player-review summary::-webkit-details-marker { display: none; }
+    .player-review summary::after { color: var(--cyan); content: "+"; font-size: 20px; }
+    .player-review[open] summary::after { content: "−"; }
+    .review-summary-meta { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .review-list { display: grid; gap: 9px; padding: 0 12px 12px; }
+    .review-item { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #111a32; }
+    .review-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--cyan); font-size: 11px; font-weight: 850; }
+    .review-question { margin: 10px 0; font-size: 14px; font-weight: 800; line-height: 1.5; }
+    .review-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .review-answer strong { color: #e6ecff; }
+    .status-good { color: var(--green) !important; }
+    .status-bad { color: var(--red) !important; }
+    .status-neutral { color: #ffd56a !important; }
+    .footer-note { margin: 22px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+
+    @media (max-width: 700px) {
+      .setup-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .results-head { flex-direction: column; }
+      .answers { grid-template-columns: 1fr; gap: 9px; }
+      .answer { min-height: 65px; }
+      .podium { gap: 7px; }
+      .podium-card { padding: 12px; }
+      .podium-name { font-size: 14px; }
+      .review-answer { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 430px) {
+      .shell { width: min(100% - 20px, 1050px); padding-top: 20px; }
+      .brand { margin-bottom: 20px; }
+      .name-list { grid-template-columns: 1fr; }
+      .timer-ring { width: 42px; height: 42px; }
+      .timer-label { display: none; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { color: #111; background: white; }
+      .shell { width: 100%; padding: 0; }
+      .brand, .results-actions, .footer-note { display: none !important; }
+      .panel, .stat-card, .podium-card, .player-review, .review-item { color: #111; border-color: #bbb; background: white; box-shadow: none; }
+      .results-head h2, .podium-name, td, .review-question, .review-answer strong { color: #111; }
+      .stat-value, .podium-place, .rank, .review-item-top { color: #116675; }
+      .stat-label, .podium-score, .review-summary-meta, .review-answer, th { color: #444; }
+      .player-review:not([open]) .review-list { display: grid !important; }
+      details { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; }
+      th, td { padding: 7px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand" aria-label="Quiz Battle">
+      <div class="brand-mark" aria-hidden="true">Q</div>
+      <div>
+        <p class="brand-name">QUIZ BATTLE</p>
+        <p class="brand-caption">Bilimlar bellashuvi</p>
+      </div>
+    </header>
+
+    <section id="setup-screen" class="panel" aria-labelledby="setup-title">
+      <span class="eyebrow">Bilimingizni sinab ko'ring</span>
+      <h1 id="setup-title">Bellashuvni boshlang.</h1>
+      <p class="intro">Har bir ishtirokchi bir bosqichda 3 ta savolga javob beradi. Har 3 savoldan so'ng navbat keyingi o'yinchiga o'tadi.</p>
+      <div class="setup-grid">
+        <div class="setup-card">
+          <h3>Ishtirokchilar</h3>
+          <label class="field-label" for="player-count">O'yinchilar soni (1–30)</label>
+          <input id="player-count" type="number" min="1" max="30" value="2" inputmode="numeric">
+          <p class="hint">Har bir o'yinchi alohida qatnashadi va o'z savollariga javob beradi.</p>
+          <div class="player-summary">
+            <strong>O'yinchilar ro'yxati</strong>
+            <span id="player-count-badge" class="count-badge">2 nafar</span>
+          </div>
+          <div id="player-preview" class="player-list" aria-live="polite"></div>
+        </div>
+        <div class="setup-card">
+          <h3>Ismlarni kiriting</h3>
+          <div id="name-list" class="name-list"></div>
+          <p class="hint">Ismlar bo'sh qolmasligi va bir-biridan farq qilishi kerak.</p>
+        </div>
+      </div>
+      <p id="setup-error" class="error" role="alert"></p>
+      <div class="setup-actions"><button id="start-button" class="primary" type="button">Bellashuvni boshlash <span aria-hidden="true">→</span></button></div>
+    </section>
+
+    <section id="game-screen" class="panel game-panel" aria-label="Savol-javob" hidden>
+      <div id="active-game">
+        <div class="topbar">
+          <div class="current-player">
+            <div class="eyebrow">Hozirgi o'yinchi</div>
+            <div id="current-player-name" class="player-name-now"></div>
+          </div>
+          <div id="timer" class="timer" aria-label="Qolgan vaqt">
+            <span class="timer-label">QOLGAN VAQT</span>
+            <span id="timer-value" class="timer-ring" aria-live="off">10</span>
+          </div>
+        </div>
+        <div class="progress-meta">
+          <span id="stage-progress-label">1-bosqich · 0 / 15</span>
+          <span id="total-progress-label">Umumiy jarayon · 0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="O'yinchi bosqich jarayoni" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="question-card">
+          <div class="question-kicker"><span id="question-number">1-BOSQICH · SAVOL 01</span><span id="question-category" class="tag"></span></div>
+          <h2 id="question-text" class="question-text"></h2>
+        </div>
+        <div id="answer-grid" class="answers" role="group" aria-label="Javob variantlari"></div>
+        <p id="answer-feedback" class="feedback" aria-live="assertive"></p>
+      </div>
+    </section>
+
+    <section id="results-screen" class="panel" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <div><span class="eyebrow">Bellashuv yakunlandi</span><h2 id="results-title">Yakuniy natijalar</h2></div>
+        <div class="results-actions">
+          <button id="print-button" class="secondary" type="button">⎙ Natijalarni chop etish</button>
+          <button id="restart-button" class="primary" type="button">↻ Qayta boshlash</button>
+        </div>
+      </div>
+      <div id="stats-grid" class="stats-grid"></div>
+      <div id="podium" class="podium" aria-label="G'oliblar"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>O'rin</th><th>O'yinchi</th><th>Jami ball</th><th>To'g'ri</th><th>Noto'g'ri</th><th>Javobsiz</th><th>Jami vaqt</th></tr></thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <h3 class="review-title">Batafsil javoblar tahlili</h3>
+      <div id="reviews"></div>
+      <p class="footer-note">Savollarga javoblar faqat bellashuv yakunlangandan keyin ko'rsatiladi.</p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const questionBank = [
+      ["Geografiya", "O'zbekistonning poytaxti qaysi shahar?", ["Samarqand", "Toshkent", "Buxoro", "Andijon"], 1],
+      ["Geografiya", "Dunyodagi eng katta okean qaysi?", ["Atlantika okeani", "Hind okeani", "Tinch okeani", "Shimoliy Muz okeani"], 2],
+      ["Geografiya", "Yer yuzidagi eng baland tog' cho'qqisi qaysi?", ["K2", "Kilimanjaro", "Everest", "Elbrus"], 2],
+      ["Geografiya", "Yaponiya poytaxti qaysi?", ["Osaka", "Kioto", "Tokio", "Nagoya"], 2],
+      ["Geografiya", "Nil daryosi asosan qaysi qit'ada oqadi?", ["Osiyo", "Afrika", "Janubiy Amerika", "Yevropa"], 1],
+      ["Geografiya", "Maydoni bo'yicha dunyodagi eng katta davlat qaysi?", ["Kanada", "Xitoy", "AQSh", "Rossiya"], 3],
+      ["Geografiya", "Amazonka o'rmonlarining katta qismi qaysi davlatda joylashgan?", ["Peru", "Braziliya", "Kolumbiya", "Boliviya"], 1],
+      ["Geografiya", "Qaysi qit'ada doimiy mahalliy aholi yashamaydi?", ["Antarktida", "Avstraliya", "Yevropa", "Janubiy Amerika"], 0],
+      ["Geografiya", "Misr piramidalari qaysi daryo yaqinida joylashgan?", ["Amazonka", "Nil", "Dajla", "Volga"], 1],
+      ["Geografiya", "Ekvator Yer sharini qaysi ikki yarimsharga ajratadi?", ["Sharqiy va g'arbiy", "Shimoliy va janubiy", "Quruqlik va suv", "Tropik va mo''tadil"], 1],
+      ["Geografiya", "Dunyodagi eng katta issiq cho'l qaysi?", ["Gobi", "Sahroi Kabir", "Qizilqum", "Atakama"], 1],
+      ["Geografiya", "Qaysi davlatni ko'pincha «ming ko'llar mamlakati» deb atashadi?", ["Norvegiya", "Finlyandiya", "Shvetsiya", "Islandiya"], 1],
+      ["Geografiya", "Turkiyaning eng katta shahri qaysi?", ["Anqara", "Izmir", "Istanbul", "Antaliya"], 2],
+      ["Geografiya", "And tog'lari qaysi qit'ada joylashgan?", ["Afrika", "Osiyo", "Janubiy Amerika", "Shimoliy Amerika"], 2],
+      ["Geografiya", "O'zbekiston qaysi ikki daryo oralig'idagi mintaqada joylashgan?", ["Amudaryo va Sirdaryo", "Ili va Irtish", "Zarafshon va Qashqadaryo", "Volga va Don"], 0],
+      ["Geografiya", "Avstraliya poytaxti qaysi?", ["Sidney", "Melburn", "Kanberra", "Pert"], 2],
+      ["Geografiya", "Dunyodagi eng chuqur ko'l qaysi?", ["Viktoriya", "Baykal", "Tanganika", "Ladoga"], 1],
+      ["Geografiya", "Qaysi davlatning bayrog'ida zarang bargi tasvirlangan?", ["Avstraliya", "Kanada", "Daniya", "Yangi Zelandiya"], 1],
+      ["Geografiya", "Afrikadagi eng baland tog' qaysi?", ["Atlas", "Keniya", "Kilimanjaro", "Ruv enzori"], 2],
+      ["Geografiya", "Dunyodagi eng katta orol qaysi?", ["Madagaskar", "Borneo", "Grenlandiya", "Yangi Gvineya"], 2],
+      ["Fan", "Suvning kimyoviy formulasi qaysi?", ["CO2", "H2O", "O2", "NaCl"], 1],
+      ["Fan", "O'simliklar fotosintez jarayonida asosan qaysi gazni yutadi?", ["Kislorod", "Azot", "Karbonat angidrid", "Vodorod"], 2],
+      ["Fan", "Yerning tabiiy yo'ldoshi nima deb ataladi?", ["Mars", "Oy", "Fobos", "Titan"], 1],
+      ["Fan", "Odam tanasidagi eng katta a'zo qaysi?", ["Jigar", "O'pka", "Teri", "Yurak"], 2],
+      ["Fan", "Katta yoshli odam skeletida odatda nechta suyak bo'ladi?", ["186", "206", "226", "246"], 1],
+      ["Fan", "Quyoshga eng yaqin sayyora qaysi?", ["Venera", "Merkuriy", "Mars", "Yer"], 1],
+      ["Fan", "Kuchning SI tizimidagi o'lchov birligi qaysi?", ["Joul", "Vatt", "Nyuton", "Paskal"], 2],
+      ["Fan", "Normal atmosfera bosimida suv necha °C da qaynaydi?", ["90°C", "100°C", "110°C", "120°C"], 1],
+      ["Fan", "O'simlik hujayrasida fotosintez qayerda sodir bo'ladi?", ["Yadroda", "Mitoxondriyada", "Xloroplastda", "Vakuolada"], 2],
+      ["Fan", "Yer atmosferasida eng ko'p uchraydigan gaz qaysi?", ["Kislorod", "Azot", "Argon", "Karbonat angidrid"], 1],
+      ["Fan", "Elektr tokini yaxshi o'tkazadigan metall qaysi?", ["Oltingugurt", "Kumush", "Fosfor", "Kremniy"], 1],
+      ["Fan", "Odam yuragi nechta kameradan iborat?", ["Ikki", "Uch", "To'rt", "Besh"], 2],
+      ["Fan", "Tovush vakuumda tarqala oladimi?", ["Ha, juda tez", "Yo'q, tarqalish muhiti kerak", "Faqat past tovushlar", "Faqat yuqori tovushlar"], 1],
+      ["Fan", "DNKning asosiy vazifasi nima?", ["Ovqat hazm qilish", "Irsiy axborotni saqlash", "Qonni haydash", "Tana haroratini boshqarish"], 1],
+      ["Fan", "Quyosh tizimidagi eng katta sayyora qaysi?", ["Saturn", "Yupiter", "Neptun", "Yer"], 1],
+      ["Fan", "Muzning suyuq suvga aylanish jarayoni nima deyiladi?", ["Bug'lanish", "Kondensatsiya", "Erish", "Sublimatsiya"], 2],
+      ["Fan", "Magnitning bir xil qutblari bir-birini qanday ta'sir qiladi?", ["Tortadi", "Itaradi", "Ta'sir qilmaydi", "Erib ketadi"], 1],
+      ["Fan", "Odam qonida kislorodni tashuvchi modda qaysi?", ["Insulin", "Gemoglobin", "Keratin", "Kollagen"], 1],
+      ["Fan", "O'simlik ildizi asosan qanday vazifani bajaradi?", ["Urug' hosil qiladi", "Suv va minerallarni shimadi", "Changlatadi", "Quyosh nurini yutadi"], 1],
+      ["Fan", "Yorug'likning vakuumdagi tezligi taxminan qancha?", ["30 000 km/s", "150 000 km/s", "300 000 km/s", "1 000 000 km/s"], 2],
+      ["Tarix", "Buyuk Ipak yo'li nimani bog'lagan?", ["Sharq va G'arb savdo hududlarini", "Faqat Afrika davlatlarini", "Amerika va Yevropani", "Hind okeani orollarini"], 0],
+      ["Tarix", "Amir Temur davlatining poytaxti qaysi shahar bo'lgan?", ["Buxoro", "Samarqand", "Xiva", "Toshkent"], 1],
+      ["Tarix", "Birinchi bosma kitoblar Yevropada qaysi ixtirochi bilan bog'liq?", ["Galiley", "Yoxann Gutenberg", "Leonardo da Vinchi", "Isaak Nyuton"], 1],
+      ["Tarix", "Qadimgi Misr yozuvi qanday nomlanadi?", ["Mixxat", "Iyeroglif", "Lotin yozuvi", "Run yozuvi"], 1],
+      ["Tarix", "Qadimgi Olimpiya o'yinlari qaysi davlatda boshlangan?", ["Misr", "Yunoniston", "Rim", "Fors"], 1],
+      ["Tarix", "O'zbekiston mustaqilligi qaysi yilda e'lon qilingan?", ["1989-yilda", "1990-yilda", "1991-yilda", "1992-yilda"], 2],
+      ["Tarix", "«Boburnoma» asarining muallifi kim?", ["Alisher Navoiy", "Zahiriddin Muhammad Bobur", "Abu Rayhon Beruniy", "Mirzo Ulug'bek"], 1],
+      ["Tarix", "Qadimgi Rimda gladiatorlar janglari qaysi inshootda o'tkazilgan?", ["Akropol", "Kolizey", "Panteon", "Forum"], 1],
+      ["Tarix", "Renessans davri dastlab qaysi mamlakatda boshlangan?", ["Fransiya", "Italiya", "Angliya", "Ispaniya"], 1],
+      ["Tarix", "Mirzo Ulug'bek qaysi sohada ham mashhur bo'lgan?", ["Astronomiya", "Dengizchilik", "Kimyo sanoati", "Geologiya"], 0],
+      ["Tarix", "Qog'oz tayyorlash usuli ilk bor qaysi qadimgi sivilizatsiyada rivojlangan?", ["Xitoy", "Rim", "Misr", "Yunoniston"], 0],
+      ["Tarix", "Qadimgi Yunonistonda demokratiya bilan mashhur shahar qaysi?", ["Sparta", "Afina", "Korinf", "Fiva"], 1],
+      ["Tarix", "«Iliada» va «Odisseya» dostonlari kimga nisbat beriladi?", ["Sofokl", "Gomer", "Gerodot", "Aristotel"], 1],
+      ["Tarix", "Samarqanddagi Registon maydoni nechta madrasa bilan mashhur?", ["Ikki", "Uch", "To'rt", "Besh"], 1],
+      ["Matematika", "12 × 8 nechaga teng?", ["86", "92", "96", "108"], 2],
+      ["Matematika", "Uchburchak ichki burchaklari yig'indisi necha gradus?", ["90°", "180°", "270°", "360°"], 1],
+      ["Matematika", "144 sonining kvadrat ildizi nechaga teng?", ["10", "11", "12", "14"], 2],
+      ["Matematika", "1/4 kasrning o'nli ko'rinishi qaysi?", ["0,2", "0,25", "0,4", "0,75"], 1],
+      ["Matematika", "Perimetri 20 sm bo'lgan kvadratning bir tomoni necha sm?", ["4", "5", "10", "20"], 1],
+      ["Matematika", "7 ning kvadrati nechaga teng?", ["14", "42", "49", "56"], 2],
+      ["Matematika", "200 ning 15 foizi nechaga teng?", ["15", "20", "30", "35"], 2],
+      ["Matematika", "Ketma-ketlikni davom ettiring: 2, 4, 8, 16, ...", ["18", "24", "30", "32"], 3],
+      ["Matematika", "To'g'ri burchak necha gradus bo'ladi?", ["45°", "90°", "120°", "180°"], 1],
+      ["Matematika", "3 soat necha daqiqaga teng?", ["120", "150", "180", "300"], 2],
+      ["Matematika", "Eng kichik tub son qaysi?", ["0", "1", "2", "3"], 2],
+      ["Matematika", "Tomoni 6 sm bo'lgan kvadratning yuzi necha sm²?", ["12", "24", "30", "36"], 3],
+      ["Matematika", "5x = 35 tenglamada x nechaga teng?", ["5", "6", "7", "8"], 2],
+      ["Matematika", "1 kilometr necha metr?", ["100", "500", "1 000", "10 000"], 2],
+      ["Matematika", "Toq va juft son yig'indisi qanday son bo'ladi?", ["Har doim juft", "Har doim toq", "Har doim tub", "Aniqlab bo'lmaydi"], 1],
+      ["Matematika", "Bir doiraning to'liq burchagi necha gradus?", ["180°", "270°", "360°", "540°"], 2],
+      ["Matematika", "9 × 9 nechaga teng?", ["72", "81", "90", "99"], 1],
+      ["Matematika", "1/2 + 1/4 yig'indisi qaysi?", ["1/4", "2/6", "3/4", "1"], 2],
+      ["Texnologiya", "Kompyuterning «miya»si deb qaysi qism ataladi?", ["Monitor", "Markaziy protsessor (CPU)", "Klaviatura", "Karnay"], 1],
+      ["Texnologiya", "Internetdagi veb-sahifalarni ko'rish uchun qaysi dastur ishlatiladi?", ["Brauzer", "Kalkulyator", "Arxivator", "Drayver"], 0],
+      ["Texnologiya", "Bir bayt odatda nechta bitdan tashkil topadi?", ["4", "8", "16", "32"], 1],
+      ["Texnologiya", "HTML asosan nima uchun ishlatiladi?", ["Veb-sahifa tuzilishini belgilash", "Rasm chizish", "Kompyuterni sovitish", "Internet tezligini o'lchash"], 0],
+      ["Texnologiya", "Faylni vaqtincha o'chirib, keyin tiklash mumkin bo'lgan joy nima?", ["Ish stoli", "Savatcha", "Protsessor", "Brauzer"], 1],
+      ["Texnologiya", "Quyidagilardan qaysi biri qidiruv tizimi?", ["Firefox", "Google", "Bluetooth", "Windows"], 1],
+      ["Texnologiya", "Wi-Fi nima uchun ishlatiladi?", ["Simsiz tarmoqqa ulanish", "Matnni chop etish", "Ekran yorqinligini oshirish", "Kompyuterni o'chirish"], 0],
+      ["Texnologiya", "Ma'lumotni uzoq muddat saqlash qurilmasi qaysi?", ["SSD", "Sichqoncha", "Mikrofon", "Veb-kamera"], 0],
+      ["Texnologiya", "Algoritm nima?", ["Muammoni yechish uchun ko'rsatmalar ketma-ketligi", "Kompyuter ekrani", "Internet kabeli", "Rasm formati"], 0],
+      ["Texnologiya", "Sun'iy intellekt qisqartmasi AI nimani anglatadi?", ["Avtomatik internet", "Sun'iy intellekt", "Asosiy interfeys", "Axborot indeksi"], 1],
+      ["Adabiyot", "«Xamsa» asarini o'zbek tilida yaratgan shoir kim?", ["Alisher Navoiy", "Zahiriddin Bobur", "Furqat", "Muqimiy"], 0],
+      ["Adabiyot", "«Kichkina shahzoda» asarining muallifi kim?", ["Jyul Vern", "Antuan de Sent-Ekzyuperi", "Mark Tven", "Jek London"], 1],
+      ["Adabiyot", "Ertaklarda odatda yaxshilik va yomonlik qanday yakun topadi?", ["Yomonlik g'olib bo'ladi", "Yaxshilik g'olib bo'ladi", "Har doim yakunsiz qoladi", "Qahramonlar yo'qoladi"], 1],
+      ["Adabiyot", "She'r misralarining oxirida tovushlarning ohangdosh kelishi nima deyiladi?", ["Ritm", "Qofiya", "Syujet", "Mubolag'a"], 1],
+      ["Adabiyot", "«Alpomish» qanday xalq og'zaki ijodi namunasidir?", ["Topishmoq", "Doston", "Maqol", "Tez aytish"], 1],
+      ["San'at", "Rangtasvirda qizil va sariq ranglar aralashtirilsa, odatda qanday rang hosil bo'ladi?", ["Yashil", "Binafsha", "To'q sariq", "Ko'k"], 2],
+      ["San'at", "Musiqada bir oktavada nechta asosiy nota nomi bor?", ["5", "6", "7", "8"], 2],
+      ["San'at", "«Mona Liza» kartinasini kim chizgan?", ["Pablo Pikasso", "Leonardo da Vinchi", "Mikelanjelo", "Vinsent van Gog"], 1],
+      ["Tabiat", "Asalarilar gullardan asosan nima yig'adi?", ["Qum va suv", "Nektar va chang", "Barg va ildiz", "Tosh va loy"], 1],
+      ["Tabiat", "Qaysi hayvon sutemizuvchilar ichida tuxum qo'yishi bilan tanilgan?", ["Koala", "O'rdakburun", "Ko'rshapalak", "Delfin"], 1],
+      ["Tabiat", "Kapalak hayot siklida g'umbakdan oldin qaysi bosqich bo'ladi?", ["Tuxum", "Qurt (lichinka)", "Voyaga yetgan hasharot", "Urug'"], 1],
+      ["Tabiat", "Kaktuslar suvni asosan qaysi qismida to'playdi?", ["Gulida", "Poyasida", "Tikanida", "Changchisida"], 1],
+      ["Tabiat", "Qaysi qush orqaga ucha olishi bilan mashhur?", ["Burgut", "Kolibri", "Tuyaqush", "Pingvin"], 1],
+      ["Tabiat", "Daraxt yoshini taxminan aniqlashda tanasidagi nimani sanash mumkin?", ["Barglarini", "Yillik halqalarini", "Ildiz uchlarini", "Gullarini"], 1],
+      ["Sport", "Futbol jamoasida maydonda bir vaqtda nechta o'yinchi bo'ladi?", ["9", "10", "11", "12"], 2],
+      ["Sport", "Shaxmatda o'yin boshida har bir tomonda nechta dona bo'ladi?", ["12", "14", "16", "18"], 2],
+      ["Sport", "Basketbol halqasi yer sathidan taxminan necha metr balandlikda?", ["2,05 m", "2,45 m", "3,05 m", "3,55 m"], 2],
+      ["Umumiy bilim", "Bir haftada necha kun bor?", ["5", "6", "7", "8"], 2],
+      ["Umumiy bilim", "Kamalaqda odatda nechta rang ajratiladi?", ["5", "6", "7", "8"], 2],
+      ["Umumiy bilim", "Asalni qaysi hasharot ishlab chiqaradi?", ["Chumoli", "Asalari", "Kapalak", "Qo'ng'iz"], 1],
+      ["Umumiy bilim", "Kabisa yilida fevral oyida necha kun bo'ladi?", ["28", "29", "30", "31"], 1],
+      ["Umumiy bilim", "Suvning muzlagan holati nima?", ["Bug'", "Muz", "Tuman", "Shudring"], 1],
+      ["Umumiy bilim", "O'zbekiston davlat bayrog'ida nechta yulduz tasvirlangan?", ["10", "12", "14", "16"], 1],
+      ["Umumiy bilim", "Dunyo xaritalarida odatda shimol qaysi tomonda ko'rsatiladi?", ["Yuqorida", "Pastda", "Chapda", "O'ngda"], 0],
+      ["Umumiy bilim", "Tungi osmondagi yulduzlar nima sababdan miltillab ko'rinadi?", ["Atmosferadagi havo qatlamlari yorug'likni sindiradi", "Yulduzlar o'chib-yonadi", "Oy ularni yoritadi", "Yer to'xtab qoladi"], 0],
+      ["Umumiy bilim", "Qaysi asbob haroratni o'lchaydi?", ["Barometr", "Termometr", "Kompas", "Sekundomer"], 1],
+      ["Umumiy bilim", "Kompas ignasi odatda qaysi yo'nalishni ko'rsatadi?", ["Janub", "Shimol", "Sharq", "G'arb"], 1],
+      ["Umumiy bilim", "Odatda bir yil necha oydan iborat?", ["10", "11", "12", "13"], 2]
+    ].map(([category, text, options, answer], id) => ({ id, category, text, options, answer }));
+
+    const setupScreen = document.getElementById("setup-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const resultsScreen = document.getElementById("results-screen");
+    const countInput = document.getElementById("player-count");
+    const nameList = document.getElementById("name-list");
+    const preview = document.getElementById("player-preview");
+    const countBadge = document.getElementById("player-count-badge");
+    const setupError = document.getElementById("setup-error");
+    const timerElement = document.getElementById("timer");
+    const timerValue = document.getElementById("timer-value");
+    const answerGrid = document.getElementById("answer-grid");
+    const feedbackElement = document.getElementById("answer-feedback");
+    const progressTrack = document.querySelector(".progress-track");
+
+    let game = null;
+    let timerInterval = null;
+    let advanceTimeout = null;
+    let currentToken = 0;
+
+    function safePlayerCount() {
+      const parsed = Number.parseInt(countInput.value, 10);
+      if (!Number.isFinite(parsed)) return 1;
+      return Math.max(1, Math.min(30, parsed));
+    }
+
+    function renderNameFields() {
+      const count = safePlayerCount();
+      const previous = [...nameList.querySelectorAll("input")].map((input) => input.value);
+      countInput.value = count;
+      nameList.replaceChildren();
+      for (let i = 0; i < count; i += 1) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "name-field";
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        label.htmlFor = `player-name-${i}`;
+        label.textContent = `O'yinchi ${String(i + 1).padStart(2, "0")}`;
+        input.className = "name-input";
+        input.id = `player-name-${i}`;
+        input.type = "text";
+        input.maxLength = 28;
+        input.autocomplete = "off";
+        input.placeholder = `Masalan, O'yinchi ${i + 1}`;
+        input.value = previous[i] || "";
+        input.addEventListener("input", updatePreview);
+        wrapper.append(label, input);
+        nameList.append(wrapper);
+      }
+      countBadge.textContent = `${count} nafar`;
+      updatePreview();
+    }
+
+    function getEnteredNames() {
+      return [...nameList.querySelectorAll("input")].map((input) => input.value.trim());
+    }
+
+    function updatePreview() {
+      const names = getEnteredNames();
+      preview.replaceChildren();
+      names.forEach((name, index) => {
+        const chip = document.createElement("span");
+        chip.className = "player-chip";
+        chip.textContent = name || `O'yinchi ${index + 1}`;
+        preview.append(chip);
+      });
+    }
+
+    function clearClocks() {
+      if (timerInterval !== null) window.clearInterval(timerInterval);
+      if (advanceTimeout !== null) window.clearTimeout(advanceTimeout);
+      timerInterval = null;
+      advanceTimeout = null;
+    }
+
+    function startGame() {
+      const names = getEnteredNames();
+      if (names.length !== safePlayerCount() || names.some((name) => !name)) {
+        setupError.textContent = "Iltimos, barcha o'yinchilarga ism kiriting.";
+        return;
+      }
+      const normalized = names.map((name) => name.toLocaleLowerCase("uz").normalize("NFC"));
+      if (new Set(normalized).size !== normalized.length) {
+        setupError.textContent = "Takrorlangan ismlar bor. Har bir o'yinchiga alohida ism kiriting.";
+        return;
+      }
+      if (questionBank.length < 30) {
+        setupError.textContent = "Savollar bazasida har bir o'yinchi uchun yetarli savol yo'q.";
+        return;
+      }
+
+      clearClocks();
+      currentToken += 1;
+      game = {
+        players: names.map((name) => ({
+          name, score: 0, correct: 0, incorrect: 0, unanswered: 0, totalTime: 0,
+          answers: [], seenQuestions: new Set()
+        })),
+        stage: 1,
+        questionIndex: 0,
+        stageTotal: names.length * 3,
+        awaiting: false,
+        current: null,
+        startedAt: Date.now()
+      };
+      setupError.textContent = "";
+      setupScreen.hidden = true;
+      resultsScreen.hidden = true;
+      gameScreen.hidden = false;
+      document.getElementById("active-game").hidden = false;
+      renderQuestion();
+    }
+
+    function currentPosition() {
+      return {
+        playerIndex: Math.floor(game.questionIndex / 3),
+        questionNumber: (game.questionIndex % 3) + 1
+      };
+    }
+
+    function chooseQuestion(player) {
+      const available = questionBank.filter((question) => !player.seenQuestions.has(question.id));
+      if (available.length === 0) throw new Error(`Savollar tugadi: ${player.name}`);
+      const selected = available[Math.floor(Math.random() * available.length)];
+      player.seenQuestions.add(selected.id);
+      const options = selected.options.map((text, index) => ({ text, correct: index === selected.answer }));
+      for (let i = options.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      return { ...selected, shuffledOptions: options };
+    }
+
+    function getPlayerStageProgress(player) {
+      return player.answers.filter((answer) => answer.stage === game.stage).length;
+    }
+
+    function renderQuestion() {
+      clearClocks();
+      if (game.questionIndex >= game.stageTotal) {
+        showResults();
+        return;
+      }
+
+      const { playerIndex, questionNumber } = currentPosition();
+      const player = game.players[playerIndex];
+      const question = chooseQuestion(player);
+      const token = ++currentToken;
+      game.current = { playerIndex, questionNumber, question, token, deadline: Date.now() + 10000 };
+      game.awaiting = true;
+
+      document.getElementById("active-game").hidden = false;
+      document.getElementById("current-player-name").textContent = player.name;
+      document.getElementById("question-number").textContent = `SAVOL ${String(questionNumber).padStart(2, "0")}`;
+      document.getElementById("question-category").textContent = question.category;
+      document.getElementById("question-text").textContent = question.text;
+      feedbackElement.textContent = "";
+      feedbackElement.className = "feedback";
+      timerElement.classList.remove("urgent");
+      answerGrid.replaceChildren();
+
+      const playerProgress = getPlayerStageProgress(player);
+      document.getElementById("stage-progress-label").textContent = `Bosqich ${game.stage} · ${playerProgress} / 3`;
+      const completedTotal = game.players.reduce((sum, item) => sum + item.answers.length, 0);
+      const totalQuestions = game.players.length * 3;
+      const totalPercent = Math.floor((completedTotal / totalQuestions) * 100);
+      document.getElementById("total-progress-label").textContent = `Umumiy jarayon · ${totalPercent}%`;
+      document.querySelector(".progress-fill").style.width = `${(playerProgress / 3) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(playerProgress));
+
+      question.shuffledOptions.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.type = "button";
+        button.dataset.index = String(index);
+        const letter = document.createElement("span");
+        letter.className = "answer-letter";
+        letter.textContent = "ABCD"[index];
+        const text = document.createElement("span");
+        text.className = "answer-text";
+        text.textContent = option.text;
+        button.append(letter, text);
+        button.addEventListener("click", () => submitAnswer(index, token));
+        answerGrid.append(button);
+      });
+      timerValue.textContent = "10";
+      timerInterval = window.setInterval(() => updateTimer(token), 100);
+    }
+
+    function updateTimer(token) {
+      if (!game || !game.awaiting || !game.current || game.current.token !== token) return;
+      const remainingMs = Math.max(0, game.current.deadline - Date.now());
+      const seconds = Math.ceil(remainingMs / 1000);
+      timerValue.textContent = String(seconds);
+      timerElement.classList.toggle("urgent", seconds <= 3);
+      if (remainingMs <= 0) submitAnswer(null, token);
+    }
+
+    function submitAnswer(optionIndex, token) {
+      if (!game || !game.awaiting || !game.current || game.current.token !== token) return;
+      game.awaiting = false;
+      if (timerInterval !== null) window.clearInterval(timerInterval);
+      timerInterval = null;
+
+      const current = game.current;
+      const player = game.players[current.playerIndex];
+      const elapsed = Math.min(10, Math.max(0, (Date.now() - (current.deadline - 10000)) / 1000));
+      const timedOut = optionIndex === null;
+      const chosenOption = timedOut ? null : current.question.shuffledOptions[optionIndex];
+      const isCorrect = Boolean(chosenOption && chosenOption.correct);
+      const points = isCorrect ? 100 + Math.floor(Math.max(0, 10 - elapsed) * 5) : 0;
+      const correctAnswer = current.question.options[current.question.answer];
+      player.totalTime += elapsed;
+
+      if (isCorrect) {
+        player.correct += 1;
+        player.score += points;
+      } else if (timedOut) {
+        player.unanswered += 1;
+      } else {
+        player.incorrect += 1;
+      }
+
+      player.answers.push({
+        stage: game.stage,
+        questionNumber: current.questionNumber,
+        question: current.question.text,
+        category: current.question.category,
+        selectedAnswer: chosenOption ? chosenOption.text : null,
+        correctAnswer,
+        outcome: timedOut ? "unanswered" : (isCorrect ? "correct" : "incorrect"),
+        time: elapsed,
+        points
+      });
+
+      [...answerGrid.querySelectorAll("button")].forEach((button, index) => {
+        button.disabled = true;
+        if (optionIndex === index) {
+          button.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+        } else {
+          button.classList.add("unselected");
+        }
+      });
+      if (timedOut) {
+        feedbackElement.textContent = "VAQT TUGADI!";
+        feedbackElement.classList.add("timeout");
+      } else if (isCorrect) {
+        feedbackElement.textContent = "TO'G'RI JAVOB!";
+        feedbackElement.classList.add("correct");
+      } else {
+        feedbackElement.textContent = "NOTO'G'RI JAVOB!";
+        feedbackElement.classList.add("wrong");
+      }
+      advanceTimeout = window.setTimeout(() => {
+        if (!game || game.current?.token !== token) return;
+        game.questionIndex += 1;
+        renderQuestion();
+      }, 1050);
+    }
+
+    function formatTime(seconds) {
+      const total = Math.max(0, Math.round(seconds));
+      const minutes = Math.floor(total / 60);
+      const remaining = total % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function showResults() {
+      clearClocks();
+      gameScreen.hidden = true;
+      resultsScreen.hidden = false;
+      const ranked = [...game.players].sort((a, b) => b.score - a.score || a.totalTime - b.totalTime || a.name.localeCompare(b.name, "uz"));
+      const totals = ranked.reduce((result, player) => {
+        result.correct += player.correct;
+        result.incorrect += player.incorrect;
+        result.unanswered += player.unanswered;
+        result.time += player.totalTime;
+        return result;
+      }, { correct: 0, incorrect: 0, unanswered: 0, time: 0 });
+      const allQuestions = ranked.length * 3;
+      const elapsed = Math.max(0, (Date.now() - game.startedAt) / 1000);
+
+      const stats = [
+        ["Ishtirokchilar", ranked.length],
+        ["Jami savollar", allQuestions],
+        ["To'g'ri javoblar", totals.correct],
+        ["Noto'g'ri javoblar", totals.incorrect],
+        ["Javobsiz savollar", totals.unanswered],
+        ["To'g'rilik darajasi", `${Math.round((totals.correct / allQuestions) * 100)}%`],
+        ["Javoblar vaqti", formatTime(totals.time)],
+        ["Bellashuv davomiyligi", formatTime(elapsed)]
+      ];
+      const statsGrid = document.getElementById("stats-grid");
+      statsGrid.replaceChildren();
+      stats.forEach(([label, value]) => {
+        const card = document.createElement("div");
+        card.className = "stat-card";
+        const valueElement = document.createElement("span");
+        valueElement.className = "stat-value";
+        valueElement.textContent = String(value);
+        const labelElement = document.createElement("span");
+        labelElement.className = "stat-label";
+        labelElement.textContent = label;
+        card.append(valueElement, labelElement);
+        statsGrid.append(card);
+      });
+
+      const podium = document.getElementById("podium");
+      podium.replaceChildren();
+      ranked.slice(0, 3).forEach((player, index) => {
+        const card = document.createElement("div");
+        card.className = "podium-card";
+        card.innerHTML = `<div class="podium-place">${["BIRINCHI O'RIN", "IKKINCHI O'RIN", "UCHINCHI O'RIN"][index]}</div><div class="podium-name">${escapeHtml(player.name)}</div><div class="podium-score">${player.score} ball · ${player.correct} ta to'g'ri</div>`;
+        podium.append(card);
+      });
+      if (ranked.length === 1) {
+        for (let place = 2; place <= 3; place += 1) {
+          const card = document.createElement("div");
+          card.className = "podium-card";
+          card.innerHTML = `<div class="podium-place">${place === 2 ? "IKKINCHI O'RIN" : "UCHINCHI O'RIN"}</div><div class="podium-name">—</div><div class="podium-score">Ishtirokchi yo'q</div>`;
+          podium.append(card);
+        }
+      } else if (ranked.length === 2) {
+        const card = document.createElement("div");
+        card.className = "podium-card";
+        card.innerHTML = `<div class="podium-place">UCHINCHI O'RIN</div><div class="podium-name">—</div><div class="podium-score">Ishtirokchi yo'q</div>`;
+        podium.append(card);
+      }
+
+      const leaderboard = document.getElementById("leaderboard-body");
+      leaderboard.replaceChildren();
+      ranked.forEach((player, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td class="rank">${index + 1}</td><td>${escapeHtml(player.name)}</td><td class="score">${player.score}</td><td>${player.correct}</td><td>${player.incorrect}</td><td>${player.unanswered}</td><td>${formatTime(player.totalTime)}</td>`;
+        leaderboard.append(row);
+      });
+
+      const reviews = document.getElementById("reviews");
+      reviews.replaceChildren();
+      ranked.forEach((player, index) => {
+        const details = document.createElement("details");
+        details.className = "player-review";
+        const summary = document.createElement("summary");
+        const name = document.createElement("span");
+        name.textContent = `${index + 1}. ${player.name}`;
+        const meta = document.createElement("span");
+        meta.className = "review-summary-meta";
+        meta.textContent = `${player.score} ball · ${player.correct}/3 to'g'ri`;
+        summary.append(name, meta);
+        const list = document.createElement("div");
+        list.className = "review-list";
+        player.answers.forEach((answer) => {
+          const item = document.createElement("article");
+          item.className = "review-item";
+          const top = document.createElement("div");
+          top.className = "review-item-top";
+          const stageLabel = document.createElement("span");
+          stageLabel.textContent = `${answer.stage}-BOSQICH · SAVOL ${String(answer.questionNumber).padStart(2, "0")} · ${answer.category}`;
+          const outcome = document.createElement("span");
+          outcome.className = answer.outcome === "correct" ? "status-good" : (answer.outcome === "incorrect" ? "status-bad" : "status-neutral");
+          outcome.textContent = answer.outcome === "correct" ? "TO'G'RI" : (answer.outcome === "incorrect" ? "NOTO'G'RI" : "JAVOBSIZ");
+          top.append(stageLabel, outcome);
+          const question = document.createElement("p");
+          question.className = "review-question";
+          question.textContent = answer.question;
+          const answerDetails = document.createElement("div");
+          answerDetails.className = "review-answer";
+          answerDetails.innerHTML = `<span>Sizning javobingiz: <strong>${escapeHtml(answer.selectedAnswer || "Javob berilmadi")}</strong></span><span>To'g'ri javob: <strong>${escapeHtml(answer.correctAnswer)}</strong></span><span>Vaqt: <strong>${answer.time.toFixed(1)} soniya</strong></span><span>Ball: <strong>${answer.points}</strong></span>`;
+          item.append(top, question, answerDetails);
+          list.append(item);
+        });
+        details.append(summary, list);
+        reviews.append(details);
+      });
+    }
+
+    countInput.addEventListener("input", renderNameFields);
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("restart-button").addEventListener("click", () => {
+      clearClocks();
+      game = null;
+      currentToken += 1;
+      resultsScreen.hidden = true;
+      gameScreen.hidden = true;
+      setupScreen.hidden = false;
+      renderNameFields();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("print-button").addEventListener("click", () => {
+      document.querySelectorAll(".player-review").forEach((review) => { review.open = true; });
+      window.print();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!gameScreen.hidden && game?.awaiting && /^[1-4]$/.test(event.key)) {
+        const button = answerGrid.querySelectorAll("button")[Number(event.key) - 1];
+        button?.click();
+      }
+    });
+
+    renderNameFields();
+  </script>
+</body>
+</html>
